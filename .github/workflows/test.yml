@@ -16,6 +16,12 @@ jobs:
           - ubuntu-latest
           - windows-latest
           - macos-latest
+        nats-server:
+          - main
+          - latest
+          - v2.14
+          - v2.12
+          - v2.11
     runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout
@@ -23,12 +29,13 @@ jobs:
 
       - name: Install nats-server
         shell: bash
+        env:
+          NATS_SERVER_VERSION: ${{ matrix.nats-server }}
         run: |
           mkdir tools && cd tools
-          branch="main"
           for i in 1 2 3
           do
-            curl -sf https://binaries.nats.dev/nats-io/nats-server/v2@$branch | PREFIX=. sh && break || sleep 30
+            curl -sf https://binaries.nats.dev/nats-io/nats-server/v2@$NATS_SERVER_VERSION | PREFIX=. sh && break || sleep 30
           done
 
           case "${{ matrix.os }}" in
